@@ -1083,6 +1083,7 @@ function copyAdminNumber() {
   showToast('✅ নাম্বার কপি হয়েছে!', 'success');
 }
 
+// 🔥 ডিপোজিট সাবমিট করার ফাংশন (এখানে পরিবর্তন করা হয়েছে) 🔥
 async function doDepositRequest() {
   const amount = parseFloat(document.getElementById('depositAmount').value);
   const trxId = document.getElementById('depositTrx').value.trim();
@@ -1100,14 +1101,10 @@ async function doDepositRequest() {
   let data = currentUsersData[cur];
   if(!data.deposits) data.deposits = [];
 
-  // Auto-Deposit Logic
+  // ডিপোজিট সবসময় Pending থাকবে, অ্যাডমিন অ্যাপ্রুভ করবে
   let status = 'Pending';
-  if (trxId.length >= 8) { 
-    status = 'Success';
-    data.balance = (data.balance || 0) + amount;
-  }
 
-  if(!Array.isArray(data.deposits)) data.deposits = Object.values(data.deposits); // কনভার্ট অবজেক্ট টু অ্যারে
+  if(!Array.isArray(data.deposits)) data.deposits = Object.values(data.deposits);
   
   data.deposits.push({ 
     id: Date.now(), 
@@ -1120,11 +1117,7 @@ async function doDepositRequest() {
   
   await saveCurrentUser(cur, data);
   
-  if(status === 'Success') {
-    showToast(`🎉 ৳${amount} ডিপোজিট সফল হয়েছে!`, 'success');
-  } else {
-    showToast(`⏳ ডিপোজিট রিকোয়েস্ট পেন্ডিং আছে, অ্যাডমিন চেক করবে।`, 'error');
-  }
+  showToast(`⏳ ডিপোজিট রিকোয়েস্ট পেন্ডিং আছে, অ্যাডমিন চেক করবে।`, 'error');
   
   await updateUI();
   switchPage('depositRecord');
