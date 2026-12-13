@@ -717,7 +717,6 @@ body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; padding
       
       <!-- Nagad Send Money -->
       <div class="deposit-logo-box active-method" id="box-Nagad" onclick="selectDepositMethod('Nagad', this)" style="border: 2px solid #d12222; border-radius: 10px; padding: 10px; text-align: center; background: white; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-        <!-- Real Nagad Logo SVG -->
         <svg viewBox="0 0 100 100" style="height: 45px; margin-bottom: 5px;">
           <path d="M 50 10 A 40 40 0 1 0 90 50 A 40 40 0 0 0 50 10 Z" fill="#fff" stroke="#f37021" stroke-width="4"/>
           <path d="M 40 30 Q 60 30 60 50 T 80 70" fill="none" stroke="#f37021" stroke-width="8" stroke-linecap="round"/>
@@ -738,7 +737,6 @@ body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; padding
 
       <!-- bKash Send Money -->
       <div class="deposit-logo-box" id="box-bKash" onclick="selectDepositMethod('bKash', this)" style="border: 1px solid #ddd; border-radius: 10px; padding: 10px; text-align: center; background: white; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-        <!-- Real bKash Logo SVG -->
         <svg viewBox="0 0 100 100" style="height: 45px; margin-bottom: 5px;">
           <circle cx="50" cy="50" r="45" fill="#e2136e"/>
           <path d="M 50 25 L 70 55 L 50 85 L 30 55 Z" fill="white"/>
@@ -774,6 +772,10 @@ body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; padding
     <!-- Input Fields -->
     <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px;">
       <div style="margin-bottom: 15px;">
+        <label style="font-size: 13px; font-weight: bold; color: #555; margin-bottom: 5px; display: block;">Your Sender Number (যে নাম্বার থেকে টাকা পাঠিয়েছেন)</label>
+        <input type="tel" id="depositSender" placeholder="01XXXXXXXXX" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; outline: none;">
+      </div>
+      <div style="margin-bottom: 15px;">
         <label style="font-size: 13px; font-weight: bold; color: #555; margin-bottom: 5px; display: block;">Deposit Amount (৳)</label>
         <input type="number" id="depositAmount" placeholder="Enter amount" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; outline: none;">
       </div>
@@ -787,8 +789,7 @@ body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; padding
     <div style="background: white; border-radius: 8px; padding: 15px; margin-bottom: 20px; font-size: 13px; color: #666; line-height: 1.6;">
       <p style="color: #d12222; font-weight: bold; margin-bottom: 5px;">📌 নির্দেশনা:</p>
       <p>১. প্রথমে উপরের নাম্বারে টাকা Send Money অথবা Cash Out করুন।</p>
-      <p>২. টাকা পাঠানোর পর সঠিক পরিমাণ এবং ট্রানজেকশন আইডি (TRX ID) নিচে লিখুন।</p>
-      <p>৩. সাবমিট করার পর <b>অটোমেটিক</b> আপনার ব্যালেন্স যোগ হবে। (ডেমো সিস্টেমে কাজ করছে)</p>
+      <p>২. টাকা পাঠানোর পর সঠিক পরিমাণ, আপনার নাম্বার এবং ট্রানজেকশন আইডি (TRX ID) নিচে লিখুন।</p>
     </div>
   </div>
 
@@ -886,7 +887,7 @@ let currentWithdrawType = 'Nagad';
 let selectedAccountIndex = 0;
 let currentDepositMethod = 'Nagad';
 let selectedAmount = 0;
-let currentUsersData = {}; // Firebase ডেটা মেমোরিতে রাখার জন্য
+let currentUsersData = {}; 
 
 const nagadAmounts = [100, 200, 500, 1000, 2000, 3000, 5000, 10000, 15000, 20000, 25000];
 const bkashAmounts = [300, 500, 1000, 2000, 3000, 5000, 10000, 15000, 20000, 25000];
@@ -1075,6 +1076,7 @@ async function selectDepositMethod(method, element) {
   selectedAmount = 0;
   document.getElementById('depositAmount').value = '';
   document.getElementById('depositTrx').value = '';
+  document.getElementById('depositSender').value = '';
 }
 
 function copyAdminNumber() {
@@ -1083,12 +1085,14 @@ function copyAdminNumber() {
   showToast('✅ নাম্বার কপি হয়েছে!', 'success');
 }
 
-// 🔥 ডিপোজিট সাবমিট করার ফাংশন (এখানে পরিবর্তন করা হয়েছে) 🔥
 async function doDepositRequest() {
+  const senderNumber = document.getElementById('depositSender').value.trim();
   const amount = parseFloat(document.getElementById('depositAmount').value);
   const trxId = document.getElementById('depositTrx').value.trim();
   const cur = localStorage.getItem('bs77_current');
+  const adminNumber = document.getElementById('adminNumberText').textContent.trim();
 
+  if (!/^01[0-9]{9}$/.test(senderNumber)) { showToast('আপনার সঠিক ১১ ডিজিটের নাম্বার দিন!', 'error'); return; }
   if (isNaN(amount) || amount < 10) { showToast('সঠিক পরিমাণ লিখুন (সর্বনিম্ন ১০)!', 'error'); return; }
   if (!trxId || trxId.length < 5) { showToast('সঠিক ট্রানজেকশন আইডি (TRX ID) দিন!', 'error'); return; }
 
@@ -1101,7 +1105,6 @@ async function doDepositRequest() {
   let data = currentUsersData[cur];
   if(!data.deposits) data.deposits = [];
 
-  // ডিপোজিট সবসময় Pending থাকবে, অ্যাডমিন অ্যাপ্রুভ করবে
   let status = 'Pending';
 
   if(!Array.isArray(data.deposits)) data.deposits = Object.values(data.deposits);
@@ -1111,6 +1114,8 @@ async function doDepositRequest() {
     amount: amount, 
     method: currentDepositMethod, 
     trxId: trxId,
+    senderNumber: senderNumber,
+    adminNumber: adminNumber,
     status: status, 
     date: new Date().toISOString().replace('T', ' ').substring(0, 16) 
   });
@@ -1122,7 +1127,6 @@ async function doDepositRequest() {
   await updateUI();
   switchPage('depositRecord');
 }
-
 
 // ===== Dynamic Games Load =====
 async function loadDynamicGames() {
@@ -1535,11 +1539,20 @@ async function doWithdrawRequest() {
   if(!data.txPass) { showToast('❌ আগে ট্রানজেকশন পাসওয়ার্ড সেট করুন!', 'error'); return; }
   if(pass !== data.txPass) { showToast('❌ ভুল ট্রানজেকশন পাসওয়ার্ড!', 'error'); return; }
 
-  const maskedNum = "******" + accounts[selectedAccountIndex].number.slice(-4);
+  // 🔥 সম্পূর্ণ নাম্বার সেভ করা হচ্ছে 🔥
+  const fullAccountNum = accounts[selectedAccountIndex].number;
+  
   if(!data.withdrawals) data.withdrawals = [];
   if(!Array.isArray(data.withdrawals)) data.withdrawals = Object.values(data.withdrawals);
   
-  data.withdrawals.push({ id: Date.now(), amount: amount, type: currentWithdrawType, account: maskedNum, status: 'Pending', date: new Date().toISOString().replace('T', ' ').substring(0, 16) });
+  data.withdrawals.push({ 
+    id: Date.now(), 
+    amount: amount, 
+    type: currentWithdrawType, 
+    account: fullAccountNum, // Full Number
+    status: 'Pending', 
+    date: new Date().toISOString().replace('T', ' ').substring(0, 16) 
+  });
 
   data.balance -= amount;
   await saveCurrentUser(cur, data);
@@ -1577,7 +1590,7 @@ async function loadBankAccountPage() {
         <div class="bank-list-item" onclick="selectAccountFromBankPage('${acc.type}', ${acc.originalIndex})">
           <div class="bank-info-left">
             <div class="bank-logo-box">${logoHTML}</div>
-            <div class="bank-details-text"><div class="bank-name">${acc.type}</div><div class="bank-num">******${acc.number.slice(-4)}</div></div>
+            <div class="bank-details-text"><div class="bank-name">${acc.type}</div><div class="bank-num">${acc.number}</div></div>
           </div>
           <div class="bank-info-right"><span>${acc.date}</span><button class="delete-btn" onclick="deleteAccount(event, '${acc.type}', ${acc.originalIndex})">🗑️</button></div>
         </div>`;
