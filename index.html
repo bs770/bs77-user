@@ -853,6 +853,88 @@ body { font-family: Arial, sans-serif; background: #f4f6f9; color: #333; padding
   </div>
 </div>
 
+<!-- Aviator Game Modal (UI) -->
+<div id="aviatorModal" class="modal" style="background: rgba(0,0,0,0.9); z-index: 999;">
+  <div style="background: #1e1e1e; width: 100%; max-width: 400px; height: 90vh; max-height: 750px; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; position: relative; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    
+    <!-- Header -->
+    <div style="background: #121212; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333;">
+      <div style="font-size: 24px; font-weight: 900; color: #d12222; font-style: italic; letter-spacing: 1px;">Aviator</div>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <div style="color: #00e676; font-weight: bold; font-size: 16px;">৳ <span id="avBalance">0.00</span></div>
+        <span class="close" onclick="closeAviator()" style="color:#aaa; font-size:26px; cursor:pointer; line-height:0;">&times;</span>
+      </div>
+    </div>
+
+    <!-- History Multipliers -->
+    <div style="background: #121212; padding: 8px 10px; display: flex; gap: 5px; overflow-x: auto; font-size: 12px; font-weight: bold; scrollbar-width: none;">
+      <span style="color: #00e676;">1.11x</span>
+      <span style="color: #aaa;">1.00x</span>
+      <span style="color: #00e676;">1.30x</span>
+      <span style="color: #aaa;">1.00x</span>
+      <span style="color: #d12222;">2.25x</span>
+      <span style="color: #00e676;">1.18x</span>
+      <span style="color: #00e676;">1.01x</span>
+    </div>
+
+    <!-- Flight Area -->
+    <div style="flex: 1; background: #000; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+      <!-- Red Curve -->
+      <svg style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none;" preserveAspectRatio="none" viewBox="0 0 100 100">
+        <path id="avCurve" d="M 0 100 Q 50 100 100 0" fill="none" stroke="#d12222" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        <path id="avCurveFill" d="M 0 100 Q 50 100 100 0 L 100 100 Z" fill="url(#redGradient)" opacity="0.2"/>
+        <defs>
+          <linearGradient id="redGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d12222" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#d12222" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Plane Icon -->
+      <div id="aviatorPlane" style="position: absolute; font-size: 40px; transition: all 0.1s linear; z-index: 2; transform: rotate(-20deg); display: none;">✈️</div>
+      
+      <!-- Big Multiplier -->
+      <div id="aviatorMultiplier" style="font-size: 65px; font-weight: 900; color: white; z-index: 3; text-shadow: 0 0 20px rgba(0,0,0,0.8);">1.00x</div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="aviatorMessage" style="text-align: center; background: #121212; padding: 10px; font-size: 14px; font-weight: bold; color: #00e676; height: 40px; display: flex; justify-content: center; align-items: center;"></div>
+
+    <!-- Controls Area -->
+    <div style="background: #1e1e1e; padding: 15px; display: flex; flex-direction: column; gap: 10px;">
+      <!-- Tabs -->
+      <div style="display: flex; background: #121212; border-radius: 20px; padding: 4px;">
+        <div style="flex: 1; text-align: center; padding: 8px; background: #333; border-radius: 16px; color: white; font-size: 14px; font-weight: bold;">Bet</div>
+        <div style="flex: 1; text-align: center; padding: 8px; color: #888; font-size: 14px; font-weight: bold;">Auto</div>
+      </div>
+
+      <!-- Amount Controls -->
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <div style="flex: 1; display: flex; background: #121212; border-radius: 8px; align-items: center; justify-content: space-between; padding: 5px;">
+          <button onclick="changeAvAmount(-10)" style="background: #333; color: white; border: none; width: 35px; height: 35px; border-radius: 5px; font-size: 20px; cursor: pointer;">-</button>
+          <input type="number" id="aviatorBetAmountInput" value="1.00" style="background: transparent; border: none; color: white; font-size: 18px; font-weight: bold; text-align: center; width: 80px; outline: none;">
+          <button onclick="changeAvAmount(10)" style="background: #333; color: white; border: none; width: 35px; height: 35px; border-radius: 5px; font-size: 20px; cursor: pointer;">+</button>
+        </div>
+      </div>
+
+      <!-- Quick Bet Buttons -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;">
+        <button onclick="setAvAmount(100)" style="background: #121212; color: #aaa; border: 1px solid #333; padding: 8px; border-radius: 5px; font-size: 12px; cursor: pointer;">100</button>
+        <button onclick="setAvAmount(200)" style="background: #121212; color: #aaa; border: 1px solid #333; padding: 8px; border-radius: 5px; font-size: 12px; cursor: pointer;">200</button>
+        <button onclick="setAvAmount(500)" style="background: #121212; color: #aaa; border: 1px solid #333; padding: 8px; border-radius: 5px; font-size: 12px; cursor: pointer;">500</button>
+        <button onclick="setAvAmount(1000)" style="background: #121212; color: #aaa; border: 1px solid #333; padding: 8px; border-radius: 5px; font-size: 12px; cursor: pointer;">1000</button>
+      </div>
+
+      <!-- Main Action Button -->
+      <button id="aviatorActionBtn" onclick="handleAviatorAction()" style="width: 100%; padding: 20px; border-radius: 12px; border: none; background: #00e676; color: #000; font-size: 22px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3);">Bet</button>
+      
+      <button id="aviatorCashoutBtn" onclick="cashoutAviator()" style="display: none; width: 100%; padding: 20px; border-radius: 12px; border: none; background: #ff9800; color: #000; font-size: 22px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);">Cash Out <br><span id="avCashoutAmount" style="font-size: 16px;">৳ 0.00</span></button>
+    </div>
+
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <!-- Firebase SDK and Setup -->
@@ -1152,36 +1234,209 @@ async function loadDynamicGames() {
   });
 }
 
-// ===== Game Play Logic (Demo) =====
+// ===== Aviator Game Logic (Advanced) =====
+let aviatorInterval = null;
+let aviatorCurrentMultiplier = 1.00;
+let aviatorIsFlying = false;
+let aviatorHasBet = false;
+let aviatorCrashedAt = 0;
+
 async function playGame(gameName, betAmount) {
   const cur = localStorage.getItem('bs77_current');
   if(!cur) { showToast('গেম খেলতে লগইন করুন!', 'error'); openLogin(); return; }
   
+  if(gameName.toLowerCase().includes('aviator') || gameName.includes('এভিয়েটর')) {
+    document.getElementById('aviatorBetAmountInput').value = parseFloat(betAmount).toFixed(2);
+    openAviator();
+  } else {
+    // অন্যান্য গেমের জন্য আগের কোড
+    await fetchUsers();
+    let data = currentUsersData[cur];
+    if(data.balance < betAmount) { showToast('❌ পর্যাপ্ত ব্যালেন্স নেই!', 'error'); return; }
+
+    const isWin = Math.random() < 0.5;
+    const winAmount = isWin ? betAmount * 1.8 : 0;
+    const profit = isWin ? (winAmount - betAmount) : -betAmount;
+    
+    data.balance = data.balance - betAmount + winAmount;
+    if(!Array.isArray(data.betHistory)) data.betHistory = data.betHistory ? Object.values(data.betHistory) : [];
+    data.betHistory.push({
+      id: Date.now(), game: gameName, bet: betAmount, win: winAmount, profit: profit,
+      status: profit >= 0 ? 'Win' : 'Loss', date: new Date().toISOString().replace('T', ' ').substring(0, 16)
+    });
+    await saveCurrentUser(cur, data);
+    showToast(profit >= 0 ? `🎉 আপনি জিতেছেন ৳${winAmount}!` : `😢 আপনি হেরেছেন ৳${betAmount}`, profit >= 0 ? 'success' : 'error');
+    await updateUI();
+  }
+}
+
+async function openAviator() {
+  document.getElementById('aviatorModal').classList.add('show');
+  const cur = localStorage.getItem('bs77_current');
+  await fetchUsers();
+  document.getElementById('avBalance').innerText = (currentUsersData[cur].balance || 0).toFixed(2);
+  resetAviatorUI();
+}
+
+function closeAviator() {
+  document.getElementById('aviatorModal').classList.remove('show');
+  if(aviatorInterval) clearInterval(aviatorInterval);
+  aviatorIsFlying = false;
+  aviatorHasBet = false;
+}
+
+function changeAvAmount(val) {
+  let input = document.getElementById('aviatorBetAmountInput');
+  let current = parseFloat(input.value) || 0;
+  let newVal = current + val;
+  if(newVal < 1) newVal = 1;
+  input.value = newVal.toFixed(2);
+}
+function setAvAmount(val) {
+  document.getElementById('aviatorBetAmountInput').value = parseFloat(val).toFixed(2);
+}
+
+function resetAviatorUI() {
+  aviatorCurrentMultiplier = 1.00;
+  aviatorIsFlying = false;
+  aviatorHasBet = false;
+  
+  document.getElementById('aviatorMultiplier').innerText = "1.00x";
+  document.getElementById('aviatorMultiplier').style.color = "white";
+  document.getElementById('aviatorPlane').style.display = "none";
+  document.getElementById('avCurve').setAttribute('d', `M 0 100 Q 50 100 100 0`); // Reset SVG curve
+  document.getElementById('avCurveFill').setAttribute('d', `M 0 100 Q 50 100 100 0 L 100 100 Z`);
+  
+  const actionBtn = document.getElementById('aviatorActionBtn');
+  actionBtn.style.display = 'block';
+  actionBtn.innerText = `Bet ${parseFloat(document.getElementById('aviatorBetAmountInput').value).toFixed(2)} BDT`;
+  actionBtn.style.background = '#00e676';
+  
+  document.getElementById('aviatorCashoutBtn').style.display = 'none';
+  document.getElementById('aviatorMessage').innerText = "";
+}
+
+async function handleAviatorAction() {
+  const cur = localStorage.getItem('bs77_current');
   await fetchUsers();
   let data = currentUsersData[cur];
+  let betAmount = parseFloat(document.getElementById('aviatorBetAmountInput').value);
 
   if(data.balance < betAmount) { showToast('❌ পর্যাপ্ত ব্যালেন্স নেই!', 'error'); return; }
 
-  const isWin = Math.random() < 0.5;
-  const winAmount = isWin ? betAmount * 1.8 : 0;
-  const profit = isWin ? (winAmount - betAmount) : -betAmount;
+  data.balance -= betAmount;
+  await saveCurrentUser(cur, data);
+  document.getElementById('avBalance').innerText = data.balance.toFixed(2);
+  await updateUI();
+
+  aviatorHasBet = true;
+  aviatorIsFlying = true;
+  aviatorCurrentMultiplier = 1.00;
   
-  data.balance = data.balance - betAmount + winAmount;
+  // র‍্যান্ডম ক্র্যাশ পয়েন্ট (সর্বনিম্ন 1.01x, সর্বোচ্চ 20.00x)
+  let crashLogic = Math.random();
+  if (crashLogic < 0.4) aviatorCrashedAt = (Math.random() * (1.99 - 1.01) + 1.01).toFixed(2); // ৪০% সম্ভাবনা ২x এর নিচে ক্র্যাশ
+  else if (crashLogic < 0.8) aviatorCrashedAt = (Math.random() * (5.00 - 2.00) + 2.00).toFixed(2); // ৪০% সম্ভাবনা ২x-৫x
+  else aviatorCrashedAt = (Math.random() * (20.00 - 5.00) + 5.00).toFixed(2); // ২০% সম্ভাবনা ৫x এর উপরে
+
+  document.getElementById('aviatorActionBtn').style.display = 'none';
+  document.getElementById('aviatorCashoutBtn').style.display = 'block';
+  document.getElementById('aviatorPlane').style.display = "block";
+  document.getElementById('aviatorPlane').style.bottom = "20px";
+  document.getElementById('aviatorPlane').style.left = "20px";
+  document.getElementById('aviatorMessage').innerText = "Flying...";
+
+  // এনিমেশন লুপ
+  aviatorInterval = setInterval(() => {
+    aviatorCurrentMultiplier = (parseFloat(aviatorCurrentMultiplier) + 0.01).toFixed(2);
+    
+    // মাল্টিপ্লায়ার আপডেট
+    document.getElementById('aviatorMultiplier').innerText = aviatorCurrentMultiplier + "x";
+    
+    // ক্যাশ আউট বাটনে লাইভ টাকার পরিমাণ দেখানো
+    let currentWin = betAmount * parseFloat(aviatorCurrentMultiplier);
+    document.getElementById('avCashoutAmount').innerText = `৳ ${currentWin.toFixed(2)}`;
+
+    // এনিমেশন (SVG Curve)
+    let progress = Math.min((aviatorCurrentMultiplier - 1) * 10, 100); 
+    let startX = 0, startY = 100;
+    let endX = progress, endY = 100 - (progress * 0.8); // সামান্য বাঁকা পথ
+    
+    // Quadratic bezier curve for animation
+    let ctrlX = progress / 2;
+    let ctrlY = 100 - (progress * 0.2);
+    
+    document.getElementById('avCurve').setAttribute('d', `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`);
+    document.getElementById('avCurveFill').setAttribute('d', `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY} L ${endX} 100 Z`);
+
+    // বিমানের পজিশন
+    document.getElementById('aviatorPlane').style.left = `${endX}%`;
+    document.getElementById('aviatorPlane').style.bottom = `${100 - endY}%`;
+
+    // ক্র্যাশ চেক
+    if(parseFloat(aviatorCurrentMultiplier) >= parseFloat(aviatorCrashedAt)) {
+      crashAviator();
+    }
+  }, 100);
+}
+
+async function cashoutAviator() {
+  if(!aviatorIsFlying || !aviatorHasBet) return;
+  
+  const cur = localStorage.getItem('bs77_current');
+  await fetchUsers();
+  let data = currentUsersData[cur];
+  let betAmount = parseFloat(document.getElementById('aviatorBetAmountInput').value);
+
+  clearInterval(aviatorInterval);
+  aviatorIsFlying = false;
+  aviatorHasBet = false;
+
+  const winAmount = betAmount * parseFloat(aviatorCurrentMultiplier);
+  data.balance += winAmount;
 
   if(!Array.isArray(data.betHistory)) data.betHistory = data.betHistory ? Object.values(data.betHistory) : [];
   data.betHistory.push({
-    id: Date.now(),
-    game: gameName,
-    bet: betAmount,
-    win: winAmount,
-    profit: profit,
-    status: profit >= 0 ? 'Win' : 'Loss',
-    date: new Date().toISOString().replace('T', ' ').substring(0, 16)
+    id: Date.now(), game: 'Aviator', bet: betAmount, win: winAmount, profit: winAmount - betAmount,
+    status: 'Win', date: new Date().toISOString().replace('T', ' ').substring(0, 16)
   });
 
   await saveCurrentUser(cur, data);
-  showToast(profit >= 0 ? `🎉 আপনি জিতেছেন ৳${winAmount}!` : `😢 আপনি হেরেছেন ৳${betAmount}`, profit >= 0 ? 'success' : 'error');
+  document.getElementById('avBalance').innerText = data.balance.toFixed(2);
   await updateUI();
+
+  document.getElementById('aviatorMultiplier').style.color = "#00e676";
+  document.getElementById('aviatorMessage').innerText = `🎉 Cashed Out! You won ৳${winAmount.toFixed(2)} at ${aviatorCurrentMultiplier}x`;
+  document.getElementById('aviatorMessage').style.color = "#00e676";
+  document.getElementById('aviatorCashoutBtn').style.display = 'none';
+  
+  setTimeout(resetAviatorUI, 3000);
+}
+
+async function crashAviator() {
+  clearInterval(aviatorInterval);
+  aviatorIsFlying = false;
+  aviatorHasBet = false;
+  let betAmount = parseFloat(document.getElementById('aviatorBetAmountInput').value);
+
+  document.getElementById('aviatorMultiplier').style.color = "#ff1744";
+  document.getElementById('aviatorMessage').innerText = `💥 Flew away at ${aviatorCrashedAt}x. You lost ৳${betAmount.toFixed(2)}`;
+  document.getElementById('aviatorMessage').style.color = "#ff1744";
+  document.getElementById('aviatorCashoutBtn').style.display = 'none';
+  document.getElementById('aviatorPlane').style.display = "none"; // Hide plane on crash
+
+  const cur = localStorage.getItem('bs77_current');
+  await fetchUsers();
+  let data = currentUsersData[cur];
+  if(!Array.isArray(data.betHistory)) data.betHistory = data.betHistory ? Object.values(data.betHistory) : [];
+  data.betHistory.push({
+    id: Date.now(), game: 'Aviator', bet: betAmount, win: 0, profit: -betAmount,
+    status: 'Loss', date: new Date().toISOString().replace('T', ' ').substring(0, 16)
+  });
+  await saveCurrentUser(cur, data);
+  await updateUI();
+
+  setTimeout(resetAviatorUI, 3000);
 }
 
 // ===== Load Rewards, History & Messages =====
