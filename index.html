@@ -829,7 +829,7 @@ async function doDepositRequest() {
   await updateUI(); switchPage('depositRecord');
 }
 
-// ===== 🔥 Dynamic Games Load (URL সাপোর্ট সহ) =====
+// ===== 🔥 FIXED: Dynamic Games Load with URL Support =====
 async function loadDynamicGames() {
   const gamesData = await fetchGames();
   const games = Object.values(gamesData);
@@ -842,16 +842,20 @@ async function loadDynamicGames() {
   games.forEach(g => {
     const iconStr = (g.icon || '').trim();
     const gameUrl = (g.url || '').trim();
+    const safeName = (g.name || '').replace(/'/g, "\\'");
+    const safeUrl = gameUrl.replace(/'/g, "\\'");
+    
     let iconHTML = '';
     if (iconStr.startsWith('data:image') || iconStr.startsWith('http://') || iconStr.startsWith('https://')) {
-      iconHTML = `<img src="${iconStr}" class="game-icon-img" alt="${g.name}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div class=\\'game-content\\'>🎮</div>')">`;
+      iconHTML = `<img src="${iconStr}" class="game-icon-img" alt="${safeName}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div class=\\'game-content\\'>🎮</div>')">`;
     } else if (iconStr) {
       iconHTML = `<div class="game-content">${iconStr}</div>`;
     } else {
       iconHTML = `<div class="game-content">🎮</div>`;
     }
+    
     container.innerHTML += `
-      <div class="game" onclick="playGame('${g.name}', ${g.bet}, '${gameUrl.replace(/'/g, "\\'")}')">
+      <div class="game" onclick="playGame('${safeName}', ${g.bet}, '${safeUrl}')">
         ${iconHTML}
         <h3>${g.name}</h3>
       </div>
@@ -862,19 +866,19 @@ async function loadDynamicGames() {
 // ===== Aviator Game Logic =====
 let aviatorInterval = null, aviatorCurrentMultiplier = 1.00, aviatorIsFlying = false, aviatorHasBet = false, aviatorCrashedAt = 0;
 
-// 🔥 playGame — URL থাকলে সরাসরি ওপেন হবে
+// 🔥 FIXED: playGame — URL থাকলে সরাসরি ওপেন হবে
 async function playGame(gameName, betAmount, gameUrl) {
   const cur = localStorage.getItem('bs77_current');
   if(!cur) { showToast('গেম খেলতে লগইন করুন!', 'error'); openLogin(); return; }
 
   // 🔥 URL থাকলে নতুন ট্যাবে ওপেন
-  if (gameUrl && gameUrl.trim() !== '' && gameUrl !== 'undefined') {
+  if (gameUrl && gameUrl.trim() !== '' && gameUrl !== 'undefined' && gameUrl !== 'null') {
     window.open(gameUrl, '_blank');
     showToast('🎮 গেম ওপেন হচ্ছে...', 'success');
     return;
   }
 
-  // URL না থাকলে বিল্ট-ইন Aviator বা সিমুলেশন
+  // URL না থাকলে বিল্ট-ইন Aviator
   if(gameName.toLowerCase().includes('aviator') || gameName.toLowerCase().includes('avior') || gameName.includes('এভিয়েটর')) {
     document.getElementById('aviatorBetAmountInput').value = parseFloat(betAmount).toFixed(2);
     openAviator();
